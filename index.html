@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Envío Masivo de Mensajes WhatsApp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .header h1 {
+            color: #075e54;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .whatsapp-icon {
+            font-size: 40px;
+            color: #25d366;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            border-color: #25d366;
+            outline: none;
+        }
+        
+        .counter {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .counter button {
+            background-color: #f0f0f0;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+        
+        .counter button:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .counter span {
+            margin: 0 15px;
+            font-weight: bold;
+            font-size: 18px;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .btn {
+            background-color: #25d366;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .btn:hover {
+            background-color: #128c7e;
+        }
+        
+        .btn i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        .message-preview {
+            background-color: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .message-preview h3 {
+            color: #075e54;
+            margin-bottom: 10px;
+        }
+        
+        .message-preview p {
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .note {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff8e1;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #666;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .success-message {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            text-align: center;
+        }
+        
+        .copyright {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="whatsapp-icon">
+                <i class="fab fa-whatsapp"></i>
+            </div>
+            <h1>Envío Masivo de WhatsApp</h1>
+            <p>Envía múltiples mensajes a un contacto de WhatsApp</p>
+        </div>
+        
+        <form id="whatsappForm">
+            <div class="form-group">
+                <label for="phone">Número de WhatsApp</label>
+                <input type="tel" id="phone" placeholder="Ej: +1234567890" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="messageCount">Cantidad de mensajes</label>
+                <div class="counter">
+                    <button type="button" id="decreaseBtn">-</button>
+                    <span id="countDisplay">1</span>
+                    <button type="button" id="increaseBtn">+</button>
+                </div>
+                <input type="hidden" id="messageCount" value="1">
+            </div>
+            
+            <div class="form-group">
+                <label for="message">Mensaje a enviar</label>
+                <textarea id="message" placeholder="Escribe tu mensaje aquí..." required></textarea>
+            </div>
+            
+            <button type="submit" class="btn">
+                <i class="fab fa-whatsapp"></i> Enviar Mensajes
+            </button>
+        </form>
+        
+        <div class="message-preview" id="messagePreview">
+            <h3>Vista previa:</h3>
+            <p id="previewText"></p>
+        </div>
+        
+        <div class="success-message" id="successMessage">
+            <i class="fas fa-check-circle"></i> ¡Mensajes preparados para enviar!
+        </div>
+        
+        <div class="note">
+            <p><strong>Nota:</strong> Esta aplicación abre WhatsApp Web con el mensaje preparado. Debes tener una sesión activa de WhatsApp Web para que funcione correctamente.</p>
+        </div>
+        
+        <div class="copyright">
+            © Powered By Banxter Dev
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('whatsappForm');
+            const phoneInput = document.getElementById('phone');
+            const messageInput = document.getElementById('message');
+            const messageCountInput = document.getElementById('messageCount');
+            const countDisplay = document.getElementById('countDisplay');
+            const decreaseBtn = document.getElementById('decreaseBtn');
+            const increaseBtn = document.getElementById('increaseBtn');
+            const messagePreview = document.getElementById('messagePreview');
+            const previewText = document.getElementById('previewText');
+            const successMessage = document.getElementById('successMessage');
+            
+            let messageCount = 1;
+            
+            // Actualizar contador
+            function updateCounter() {
+                countDisplay.textContent = messageCount;
+                messageCountInput.value = messageCount;
+            }
+            
+            // Disminuir contador
+            decreaseBtn.addEventListener('click', function() {
+                if (messageCount > 1) {
+                    messageCount--;
+                    updateCounter();
+                }
+            });
+            
+            // Aumentar contador
+            increaseBtn.addEventListener('click', function() {
+                if (messageCount < 20) { // Límite de 20 mensajes
+                    messageCount++;
+                    updateCounter();
+                } else {
+                    alert('Máximo 20 mensajes permitidos para evitar spam');
+                }
+            });
+            
+            // Vista previa del mensaje
+            messageInput.addEventListener('input', function() {
+                if (messageInput.value.trim() !== '') {
+                    previewText.textContent = messageInput.value;
+                    messagePreview.style.display = 'block';
+                } else {
+                    messagePreview.style.display = 'none';
+                }
+            });
+            
+            // Enviar formulario
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const phone = phoneInput.value.trim();
+                const message = messageInput.value.trim();
+                
+                // Validar número de teléfono
+                if (!phone) {
+                    alert('Por favor, ingresa un número de WhatsApp');
+                    return;
+                }
+                
+                // Validar mensaje
+                if (!message) {
+                    alert('Por favor, escribe un mensaje');
+                    return;
+                }
+                
+                // Codificar el mensaje para URL
+                const encodedMessage = encodeURIComponent(message);
+                
+                // Abrir WhatsApp para cada mensaje
+                for (let i = 0; i < messageCount; i++) {
+                    // Usar setTimeout para evitar que el navegador bloquee múltiples ventanas
+                    setTimeout(function() {
+                        window.open(`https://wa.me/${phone}?text=${encodedMessage}`, '_blank');
+                    }, i * 1000); // Abrir cada mensaje con 1 segundo de diferencia
+                }
+                
+                // Mostrar mensaje de éxito
+                successMessage.style.display = 'block';
+                
+                // Ocultar mensaje de éxito después de 5 segundos
+                setTimeout(function() {
+                    successMessage.style.display = 'none';
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>
